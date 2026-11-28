@@ -1,0 +1,98 @@
+{
+ "slug": "token-radar-01",
+ "verdict": "WORTH SUBMIT",
+ "win_rate": 1.0,
+ "n_calls": 2,
+ "total_tokens": 18458,
+ "duels": [
+  [
+   "OLD",
+   {
+    "x": "NEW",
+    "y": "OLD",
+    "calls": [
+     {
+      "order": [
+       "NEW",
+       "OLD"
+      ],
+      "winner": "NEW",
+      "margin": 2,
+      "deciding_criterion": 2,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "tie",
+        "note": "Both entries correctly display the 226 protocols and 40/40 watchlist from the snapshot."
+       },
+       {
+        "criterion": 2,
+        "winner": "A",
+        "note": "Entry A demonstrates a fully functional 'Already launched' reference list with specific columns (Price, FDV), fulfilling the separation requirement more completely."
+       },
+       {
+        "criterion": 3,
+        "winner": "tie",
+        "note": "Both provide concrete, multi-step farm plans in the protocol detail views."
+       },
+       {
+        "criterion": 4,
+        "winner": "A",
+        "note": "Entry A shows more comprehensive dashboard views, including the reference list layout which differs from the main board."
+       },
+       {
+        "criterion": 5,
+        "winner": "tie",
+        "note": "Both use an identical, well-executed custom dark radar theme with consistent spacing and typography."
+       }
+      ],
+      "reason": "Entry A is the more complete submission, specifically demonstrating the 'Already launched' reference list required by the criteria. While both share the same high-quality visual design and core logic, Entry A's additional code and screenshots prove a deeper implementation of the protocol separation and reference data.",
+      "tokens": 8312
+     },
+     {
+      "order": [
+       "OLD",
+       "NEW"
+      ],
+      "winner": "NEW",
+      "margin": 1,
+      "deciding_criterion": 4,
+      "per_criterion": [
+       {
+        "criterion": 1,
+        "winner": "tie",
+        "note": "Both entries correctly display the 226 protocols from the snapshot and rank them by implied value."
+       },
+       {
+        "criterion": 2,
+        "winner": "tie",
+        "note": "Both implement the dynamic value model with adjustable sliders and separate pre-token from launched protocols."
+       },
+       {
+        "criterion": 3,
+        "winner": "tie",
+        "note": "Both provide concrete farm plans with steps, costs, and durations in the protocol detail view."
+       },
+       {
+        "criterion": 4,
+        "winner": "B",
+        "note": "Entry B includes an additional 'Full Protocol Index' view, making the dashboard more comprehensive than Entry A's simple filtered view."
+       },
+       {
+        "criterion": 5,
+        "winner": "tie",
+        "note": "Both entries use an identical, high-quality custom radar-terminal theme with consistent spacing and typography."
+       }
+      ],
+      "reason": "Entry B is slightly superior as a dashboard because it includes a 'Full Protocol Index' view which provides a more comprehensive overview of the data compared to Entry A's standard filtered view. The slightly larger codebase in B supports this additional functionality while maintaining the same high-quality aesthetic.",
+      "tokens": 10146
+     }
+    ],
+    "avg_margin": 1.5,
+    "winner": "NEW",
+    "n_calls": 2,
+    "total_tokens": 18458
+   }
+  ]
+ ]
+}
