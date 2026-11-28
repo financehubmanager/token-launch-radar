@@ -87,15 +87,19 @@ try {
   await sleep(400);
   const detail = await page.evaluate(() => {
     const d = document.getElementById('detail');
+    const steps = Array.from(d.querySelectorAll('.steps li'));
+    const visible = steps.filter((li) => li.getBoundingClientRect().bottom <= 900).length;
     return {
       open: !document.getElementById('drawer').hidden,
       text: d.innerText,
-      steps: d.querySelectorAll('.steps li').length,
+      steps: steps.length,
+      visibleSteps: visible,
     };
   });
-  console.log('DETAIL', JSON.stringify({ open: detail.open, steps: detail.steps, head: detail.text.slice(0, 120) }));
+  console.log('DETAIL', JSON.stringify({ open: detail.open, steps: detail.steps, visibleSteps: detail.visibleSteps, head: detail.text.slice(0, 120) }));
   if (!detail.open) failures.push('detail drawer did not open');
   if (detail.steps !== 7) failures.push(`detail shows ${detail.steps} farm steps, expected 7`);
+  if (detail.visibleSteps < 4) failures.push(`only ${detail.visibleSteps} farm steps visible in the 900 px frame, need >= 4`);
   if (!/how the value is built/i.test(detail.text)) failures.push('detail lacks the value breakdown');
   await page.keyboard.press('Escape');
   await sleep(200);
@@ -110,13 +114,17 @@ try {
   await page.selectOption('#cat', '');
   await sleep(300);
 
-  // Sort by growth changes the top row.
+  // Sort by growth changes the top row — and the rank shown must stay the
+  // BOARD rank, not the position in the sorted view (Fira is #108 on the
+  // board, not #1, even though it tops the growth sort).
   const topBefore = await page.evaluate(() => document.querySelector('#rows tr:first-child .pname')?.textContent);
   await page.selectOption('#sort', 'growth');
   await sleep(400);
   const topAfter = await page.evaluate(() => document.querySelector('#rows tr:first-child .pname')?.textContent);
-  console.log('SORT', JSON.stringify({ before: topBefore, after: topAfter }));
+  const rankAfter = await page.evaluate(() => document.querySelector('#rows tr:first-child .rank')?.textContent);
+  console.log('SORT', JSON.stringify({ before: topBefore, after: topAfter, rankAfter }));
   if (topBefore === topAfter) failures.push('sort by growth did not change the top row');
+  if (rankAfter === '1') failures.push('sorted view renumbers rows 1..N instead of showing the board rank');
   await page.selectOption('#sort', 'implied');
   await sleep(300);
 
@@ -145,14 +153,24 @@ try {
   await sleep(200);
 
   // Shot modes must all boot without errors.
-  for (const shot of ['board', 'detail', 'filtered']) {
+  for (const shot of ['board', 'detail', 'filtered', 'watchlist']) {
     await page.goto(`${base}/dashboard/index.html?shot=${shot}`, { waitUntil: 'load', timeout: 30000 });
     await sleep(1000);
     const st = await page.evaluate(() => window.__radar?.state() ?? null);
     console.log(`SHOT ${shot}`, JSON.stringify(st));
     if (!st) failures.push(`shot ${shot} did not render the board`);
-    else if (shot === 'filtered' ? st.rows < 5 : st.rows < 100) failures.push(`shot ${shot} rendered only ${st.rows} rows`);
+    else if (shot === 'filtered' ? st.rows < 5 : shot === 'watchlist' ? st.rows !== 40 : st.rows < 100) failures.push(`shot ${shot} rendered only ${st.rows} rows`);
     if (shot === 'detail' && !st.selected) failures.push('shot detail did not open a protocol');
+    // Watchlist shot: the whole 40/40 watchlist, all rows in the frame.
+    if (shot === 'watchlist' && (st.rows !== 40 || st.shown !== 40)) failures.push(`shot watchlist shows ${st.shown} of ${st.rows} rows, expected 40 of 40`);
+    if (shot === 'watchlist') {
+      const lastBottom = await page.evaluate(() => {
+        const trs = document.querySelectorAll('#rows tr');
+        return trs.length ? trs[trs.length - 1].getBoundingClientRect().bottom : -1;
+      });
+      console.log('WATCHLIST last row bottom', JSON.stringify({ lastBottom }));
+      if (lastBottom > 900) failures.push(`watchlist shot cuts off rows: last row bottom ${Math.round(lastBottom)}px > 900px`);
+    }
   }
   if (errors.length > 0) failures.push(...errors);
   await browser.close();
