@@ -218,6 +218,11 @@
 
   function chainCell(r) {
     if (!r.chains.length) return '<span class="muted">—</span>';
+    // Dense watchlist shot: one chain only, so all 40 rows fit one frame.
+    if (document.body.classList.contains('shot-watchlist')) {
+      var rest1 = r.chains.length > 1 ? ' <span class="muted">+' + (r.chains.length - 1) + '</span>' : '';
+      return '<b>' + esc(r.chains[0]) + '</b>' + rest1;
+    }
     var first = r.chains.slice(0, 2).map(esc).join(', ');
     var rest = r.chains.length > 2 ? ' <span class="muted">+' + (r.chains.length - 2) + '</span>' : '';
     return '<b>' + first + '</b>' + rest;
@@ -225,6 +230,12 @@
 
   function renderBoard() {
     var rows = filteredRows();
+    // Board rank: position in the FULL board ordered by implied value under
+    // the current model tuning — not the position in this filtered/sorted
+    // view. A filtered view that renumbered 1..N would read as a new ranking.
+    var full = scoredRows().slice().sort(function (a, b) { return b.scored.implied - a.scored.implied; });
+    var rankOf = {};
+    full.forEach(function (r, i) { rankOf[r.slug] = i + 1; });
     var maxImp = rows.length ? rows[0].scored.implied : 1;
     var shown = rows.slice(0, state.shown);
     var html = shown.map(function (r, i) {
@@ -237,7 +248,7 @@
       // leave every row but the first invisible.
       var w = Math.max(3, Math.round(Math.sqrt(r.scored.implied / maxImp) * 100));
       return '<tr' + (i < 3 ? ' class="top3"' : '') + '>' +
-        '<td class="rank">' + (i + 1) + '</td>' +
+        '<td class="rank">' + rankOf[r.slug] + '</td>' +
         '<td><span class="pname">' + esc(r.name) + '<span class="slug">' + esc(r.slug) + '</span></span>' +
         '<span class="chip">' + esc(r.category || 'Uncategorised') + '</span>' + badge + '</td>' +
         '<td class="chains">' + chainCell(r) + '</td>' +
@@ -279,28 +290,38 @@
     state.selected = slug;
     var s = row.scored;
     var plan = farmPlan(row);
+    // Plan totals, from the same step costs/times the plan itself states:
+    // gas = first tx + setup gas + $2/week over the hold + unwind; hands-on
+    // minutes exclude the calendar hold days.
+    var capital = capitalTier(row);
+    var hold = holdWindow(row.age_days);
+    var gas = capital >= 150 ? 8 : 4;
+    var weeks = Math.ceil(hold / 7);
+    var gasTotal = 3 + gas + 2 * weeks + 4;
+    var handsOn = 5 + 15 + 10 * weeks + 10 + 10 + 5;
     var steps = plan.map(function (st) {
       return '<li>' + esc(st.action) + '<span class="cost"><b>Cost:</b> ' + esc(st.cost) + ' · <b>Time:</b> ' + esc(st.time) + '</span></li>';
     }).join('');
     $('detail').innerHTML =
       '<h2>' + esc(row.name) + '</h2>' +
       '<p class="dsub">' + esc(row.slug) + ' · ' + esc(row.category || 'Uncategorised') + ' · ' +
-      (WATCH[row.slug] ? 'Watchlist protocol' : 'Early find, below the $50M floor') + ' · No token recorded</p>' +
+      (WATCH[row.slug] ? 'Watchlist' : 'Early find') + ' · No token</p>' +
       '<div class="kv">' +
       kv('Implied value', money(s.implied)) + kv('TVL', money(row.tvl_usd)) +
       kv('7d change', pct(row.change_7d, true)) + kv('Age', (row.age_days == null ? 'unknown' : row.age_days + ' days')) +
-      kv('Chains', row.chains.length + ' · ' + esc(row.chains.slice(0, 3).join(', ') || '—')) +
+      kv('Chains', row.chains.length + ' · ' + esc(row.chains.slice(0, 2).join(', ') || '—')) +
       kv('Listed', esc(row.listed_at || 'unknown')) +
       '</div>' +
       '<h3>How the value is built</h3>' +
       '<div class="math">' +
       'TVL ' + money(row.tvl_usd) + ' × ' + tuning().base.toFixed(2) + ' = <b>' + money(s.base) + '</b><br>' +
-      'growth ' + pct(s.growthPct, true) + ' → × <b>' + s.growth.toFixed(2) + '</b><br>' +
-      'maturity (' + (row.age_days == null ? 'age unknown, 365d assumed' : ageStr(row.age_days)) + ') → × <b>' + s.maturity.toFixed(2) + '</b><br>' +
-      'breadth (' + row.chains.length + ' chain' + (row.chains.length === 1 ? '' : 's') + ') → × <b>' + s.breadth.toFixed(2) + '</b><br>' +
+      'growth ' + pct(s.growthPct, true) + ' → × <b>' + s.growth.toFixed(4) + '</b><br>' +
+      'maturity (' + (row.age_days == null ? 'age unknown, 365d assumed' : ageStr(row.age_days)) + ') → × <b>' + s.maturity.toFixed(4) + '</b><br>' +
+      'breadth (' + row.chains.length + ' chain' + (row.chains.length === 1 ? '' : 's') + ') → × <b>' + s.breadth.toFixed(4) + '</b><br>' +
       '<span class="eq">= implied value ' + money(s.implied) + '</span>' +
       '</div>' +
       '<h3>Farm plan — 7 steps</h3>' +
+      '<p class="plansum">7 steps · <b>$' + capital + ' capital</b> · ≈$' + gasTotal + ' gas · ' + hold + '-day hold · ~' + handsOn + ' min hands-on</p>' +
       '<ol class="steps">' + steps + '</ol>' +
       '<div class="warn">No token is confirmed for this protocol. The implied value is a model ' +
       'claim from snapshot figures, not a promise of a launch or a price. Verify every step on ' +
@@ -372,7 +393,7 @@
   fillSelects();
   renderBoard();
 
-  // Deterministic screenshot states: ?shot=board | detail | filtered
+  // Deterministic screenshot states: ?shot=board | detail | filtered | watchlist
   var shot = new URLSearchParams(window.location.search).get('shot');
   if (shot === 'detail') {
     var first = filteredRows()[0];
@@ -382,6 +403,20 @@
     $('cat').value = 'Lending';
     state.sort = 'growth';
     $('sort').value = 'growth';
+    renderBoard();
+  } else if (shot === 'watchlist') {
+    // The whole 40/40 watchlist in one dense frame: board ranks shown,
+    // sorted by implied value. Body class strips the page chrome so all
+    // 40 rows fit in 900 px.
+    state.watchOnly = true;
+    $('watchOnly').checked = true;
+    state.sort = 'implied';
+    $('sort').value = 'implied';
+    state.shown = 40;
+    document.body.classList.add('shot-watchlist');
+    var cap = $('shotcap');
+    cap.textContent = 'WATCHLIST ONLY — 40/40 covered · ranked by implied value · ranks shown are board ranks #1–#226';
+    cap.hidden = false;
     renderBoard();
   }
 
