@@ -22,6 +22,7 @@ const shots = [
   { name: '1-board.jpg', query: 'dashboard/index.html?shot=board' },
   { name: '2-detail.jpg', query: 'dashboard/index.html?shot=detail' },
   { name: '3-filtered.jpg', query: 'dashboard/index.html?shot=filtered' },
+  { name: '4-watchlist.jpg', query: 'dashboard/index.html?shot=watchlist' },
 ];
 
 async function findChrome() {
