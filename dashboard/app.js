@@ -113,19 +113,70 @@
       return 'Join one ' + name + ' launch on ' + chain + ' with $' + capital + ' and hold the allocation.';
     return 'Deposit $' + capital + ' of USDC into ' + name + ' on ' + chain + ' and keep the position open.';
   }
+  function weeklyAction(p, chain) {
+    var c = (p.category || '').toLowerCase();
+    var name = p.name;
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0)
+      return 'Once a week, check ' + name + '\'s borrow rate on ' + chain + '; top up or repay a little to show repeat use.';
+    if (c.indexOf('dex') >= 0 || c.indexOf('yield') >= 0 || c.indexOf('leveraged farm') >= 0 || c.indexOf('farm') >= 0)
+      return 'Once a week, claim or compound the fees from the ' + name + ' pool on ' + chain + '; re-add a little liquidity.';
+    if (c.indexOf('bridge') >= 0)
+      return 'Once a week, use ' + name + ' for one small transfer on ' + chain + ' so the wallet shows repeat use.';
+    if (c.indexOf('stak') >= 0 || c.indexOf('restak') >= 0)
+      return 'Once a week, check the rewards on the staked position through ' + name + '; restake what is claimable.';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('options') >= 0)
+      return 'Once a week, adjust or close the small hedged trade on ' + name + ' so the position stays active.';
+    if (c.indexOf('prediction') >= 0)
+      return 'Once a week, settle or open one small position on ' + name + ' so the wallet stays active.';
+    if (c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0 || c.indexOf('vault') >= 0)
+      return 'Once a week, check the ' + name + ' vault\'s allocation on ' + chain + '; top up if the strategy changed.';
+    if (c.indexOf('stable') >= 0 || c.indexOf('algo-stables') >= 0)
+      return 'Once a week, check the peg and the yield on the stable asset held through ' + name + '.';
+    if (c.indexOf('rwa') >= 0)
+      return 'Once a week, check the yield on the ' + name + ' asset and confirm it is still earning.';
+    if (c.indexOf('insurance') >= 0)
+      return 'Once a week, confirm the ' + name + ' cover on ' + chain + ' is still active and the premium is paid.';
+    if (c.indexOf('launchpad') >= 0)
+      return 'Once a week, check ' + name + ' for a new launch window and keep the allocation wallet ready.';
+    if (c.indexOf('basis') >= 0)
+      return 'Once a week, check the ' + name + ' basis spread on ' + chain + ' and note whether funding stayed positive.';
+    if (c === 'chain')
+      return 'Once a week, send one small transaction on ' + name + ' and confirm it lands on the block explorer.';
+    if (c.indexOf('payment') >= 0)
+      return 'Once a week, pay one small real bill through ' + name + ' on ' + chain + ' and keep the receipt.';
+    if (c.indexOf('cedefi') >= 0)
+      return 'Once a week, check the ' + name + ' yield on ' + chain + '; move only if the rate fell below the stated range.';
+    if (c.indexOf('liquidity manager') >= 0)
+      return 'Once a week, check the ' + name + ' ranges on ' + chain + '; rebalance only if the price left the active band.';
+    if (c.indexOf('governance') >= 0)
+      return 'Once a week, vote on one live ' + name + ' proposal on ' + chain + ' and record how the vote went.';
+    if (c.indexOf('anchor') >= 0)
+      return 'Once a week, check the ' + name + ' BTC backing on ' + chain + ' and confirm the peg is still holding.';
+    if (c.indexOf('card') >= 0)
+      return 'Once a week, spend a small amount with the ' + name + ' card on ' + chain + ' and keep the statement.';
+    if (c.indexOf('decentralized btc') >= 0)
+      return 'Once a week, check the ' + name + ' BTC peg on ' + chain + ' and confirm redemptions are still open.';
+    return 'Do one qualifying action every week — a deposit, a borrow, a swap or a vote — so the wallet shows repeat use.';
+  }
   function farmPlan(p) {
     var chain = p.chains.length > 0 ? p.chains[0] : 'its main chain';
     var capital = capitalTier(p);
     var hold = holdWindow(p.age_days);
     var gas = capital >= 150 ? 8 : 4;
+    var holdAction = p.age_days == null
+      ? 'Hold for at least ' + hold + ' days so activity lands in more than one snapshot.'
+      : 'Hold for at least ' + hold + ' days — ' + p.name + ' has run ' + p.age_days + ' days with no token, so activity spans snapshots.';
+    var pointsAction = p.age_days == null
+      ? 'Open the protocol\'s points page and check whether this wallet qualifies.'
+      : 'Open ' + p.name + '\'s points page and check whether ' + p.age_days + ' days of activity on this wallet qualifies.';
     return [
-      { action: 'Open a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
-      { action: categoryAction(p, capital, chain), cost: '$' + capital + ' of capital plus about $' + gas + ' of gas', time: '15 minutes to set up' },
-      { action: 'Do one qualifying action every week — a deposit, a borrow, a swap or a vote — so the wallet shows repeat use.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
-      { action: 'Hold the position for at least ' + hold + ' days so the activity lands in more than one snapshot.', cost: 'the $' + capital + ' stays locked in the position', time: hold + ' days' },
-      { action: 'Open the protocol\'s own points or rewards page from its official site and check whether this wallet qualifies.', cost: 'free to check; never pay anyone to claim', time: '10 minutes' },
-      { action: 'Plan the exit before any token exists: decide the price or date at which you unwind, and the gas it will take.', cost: 'about $4 of gas to unwind', time: '10 minutes to plan' },
-      { action: 'Log the wallet address, every transaction hash and the dates in a farm log, so the run can be repeated or unwound.', cost: 'nothing but the log', time: '5 minutes' },
+      { action: 'Open a fresh wallet on ' + chain + ' with only the $' + capital + ' for ' + p.name + '; keep the seed phrase offline.', cost: 'under $3 gas', time: '5 minutes' },
+      { action: categoryAction(p, capital, chain), cost: '$' + capital + ' capital + ~$' + gas + ' gas', time: '15 min to set up' },
+      { action: weeklyAction(p, chain), cost: '~$2 gas/week', time: '10 min/week' },
+      { action: holdAction, cost: '$' + capital + ' locked', time: hold + ' days' },
+      { action: pointsAction, cost: 'free to check', time: '10 minutes' },
+      { action: 'Plan the exit first: pick the price or date to unwind the $' + capital + ' position on ' + chain + ', and the gas it takes.', cost: '~$4 gas to unwind', time: '10 min to plan' },
+      { action: 'Log the wallet, hashes and dates for ' + p.name + ' against the ' + R.as_of + ' snapshot.', cost: 'free', time: '5 minutes' },
     ];
   }
 
@@ -307,9 +358,9 @@
       '<p class="dsub">' + esc(row.slug) + ' · ' + esc(row.category || 'Uncategorised') + ' · ' +
       (WATCH[row.slug] ? 'Watchlist' : 'Early find') + ' · No token</p>' +
       '<div class="kv">' +
-      kv('Implied value', money(s.implied)) + kv('TVL', money(row.tvl_usd)) +
+      kv('Implied', money(s.implied)) + kv('TVL', money(row.tvl_usd)) +
       kv('7d change', pct(row.change_7d, true)) + kv('Age', (row.age_days == null ? 'unknown' : row.age_days + ' days')) +
-      kv('Chains', row.chains.length + ' · ' + esc(row.chains.slice(0, 2).join(', ') || '—')) +
+      kv('Chains', row.chains.length > 1 ? esc(row.chains[0]) + ' +' + (row.chains.length - 1) : esc(row.chains[0] || '—')) +
       kv('Listed', esc(row.listed_at || 'unknown')) +
       '</div>' +
       '<h3>How the value is built</h3>' +
@@ -415,9 +466,13 @@
     state.shown = 40;
     document.body.classList.add('shot-watchlist');
     var cap = $('shotcap');
-    cap.textContent = 'WATCHLIST ONLY — 40/40 covered · ranked by implied value · ranks shown are board ranks #1–#226';
-    cap.hidden = false;
     renderBoard();
+    var wrows = filteredRows();
+    var wImplied = wrows.reduce(function (a, r) { return a + r.scored.implied; }, 0);
+    var wAges = wrows.map(function (r) { return r.age_days; }).filter(function (a) { return a != null; }).sort(function (a, b) { return a - b; });
+    var wMedianAge = wAges.length ? wAges[Math.floor(wAges.length / 2)] : null;
+    cap.textContent = 'WATCHLIST ONLY — 40/40 covered · ranked by implied value · ranks shown are board ranks #1–#226 · combined implied ' + money(wImplied) + (wMedianAge == null ? '' : ' · median age ' + wMedianAge + ' days');
+    cap.hidden = false;
   }
 
   window.__radar = {
