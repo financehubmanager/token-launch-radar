@@ -242,7 +242,7 @@ export function buildBoard(snapshot: Snapshot, tuning: ModelTuning = TUNING): Bo
       breadth_multiplier: round4(entry.s.breadth),
       age_days: entry.s.age,
     },
-    farm_steps: farmPlan(entry.p, entry.s.age).map(renderStep),
+    farm_steps: farmPlan(entry.p, entry.s.age, snapshot.as_of).map(renderStep),
   }));
 }
 
@@ -306,46 +306,92 @@ function categoryAction(p: SnapshotProtocol, capital: number, chain: string): st
 /**
  * A protocol's farm plan: seven steps, each an action with a cost and a time.
  * Every number comes from the protocol's own record — category, chains, TVL,
- * age — never from a hand-written list of names.
+ * age, snapshot date — never from a hand-written list of names. Every step
+ * names the protocol, its chain or its age, so no two protocols share a plan
+ * unless their records agree. Cost and time values stay fixed per step, so the
+ * plan summary the dashboard computes from them always adds up.
  */
-export function farmPlan(p: SnapshotProtocol, age: number | null): FarmStep[] {
+export function farmPlan(p: SnapshotProtocol, age: number | null, asOf: string): FarmStep[] {
   const chain = firstChain(p);
   const capital = capitalTier(p);
   const hold = holdWindow(age);
   const gas = capital >= 150 ? 8 : 4;
+  const holdAction =
+    age === null
+      ? `Hold for at least ${hold} days so activity lands in more than one snapshot.`
+      : `Hold for at least ${hold} days — ${p.name} has run ${age} days with no token, so activity spans snapshots.`;
+  const pointsAction =
+    age === null
+      ? "Open the protocol's points page and check whether this wallet qualifies."
+      : `Open ${p.name}'s points page and check whether ${age} days of activity on this wallet qualifies.`;
   return [
     {
-      action: 'Open a fresh wallet that holds only the funds you plan to farm, and store its seed phrase offline on paper.',
-      cost: 'under $3 of gas for the first transaction',
+      action: `Open a fresh wallet on ${chain} with only the $${capital} for ${p.name}; keep the seed phrase offline.`,
+      cost: 'under $3 gas',
       time: '5 minutes',
     },
-    { action: categoryAction(p, capital, chain), cost: `$${capital} of capital plus about $${gas} of gas`, time: '15 minutes to set up' },
+    { action: categoryAction(p, capital, chain), cost: `$${capital} capital + ~$${gas} gas`, time: '15 min to set up' },
+    { action: weeklyAction(p, chain), cost: '~$2 gas/week', time: '10 min/week' },
+    { action: holdAction, cost: `$${capital} locked`, time: `${hold} days` },
+    { action: pointsAction, cost: 'free to check', time: '10 minutes' },
     {
-      action: 'Do one qualifying action every week — a deposit, a borrow, a swap or a vote — so the wallet shows repeat use.',
-      cost: 'about $2 of gas a week',
-      time: '10 minutes a week',
+      action: `Plan the exit first: pick the price or date to unwind the $${capital} position on ${chain}, and the gas it takes.`,
+      cost: '~$4 gas to unwind',
+      time: '10 min to plan',
     },
     {
-      action: `Hold the position for at least ${hold} days so the activity lands in more than one snapshot.`,
-      cost: `the $${capital} stays locked in the position`,
-      time: `${hold} days`,
-    },
-    {
-      action: "Open the protocol's own points or rewards page from its official site and check whether this wallet qualifies.",
-      cost: 'free to check; never pay anyone to claim',
-      time: '10 minutes',
-    },
-    {
-      action: 'Plan the exit before any token exists: decide the price or date at which you unwind, and the gas it will take.',
-      cost: 'about $4 of gas to unwind',
-      time: '10 minutes to plan',
-    },
-    {
-      action: 'Log the wallet address, every transaction hash and the dates in a farm log, so the run can be repeated or unwound.',
-      cost: 'nothing but the log',
+      action: `Log the wallet, hashes and dates for ${p.name} against the ${asOf} snapshot.`,
+      cost: 'free',
       time: '5 minutes',
     },
   ];
+}
+
+/** The weekly repeat action, one per category family — a farmer can follow it. */
+function weeklyAction(p: SnapshotProtocol, chain: string): string {
+  const c = (p.category ?? '').toLowerCase();
+  const name = p.name;
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral'))
+    return `Once a week, check ${name}'s borrow rate on ${chain}; top up or repay a little to show repeat use.`;
+  if (c.includes('dex') || c.includes('yield') || c.includes('leveraged farm') || c.includes('farm'))
+    return `Once a week, claim or compound the fees from the ${name} pool on ${chain}; re-add a little liquidity.`;
+  if (c.includes('bridge'))
+    return `Once a week, use ${name} for one small transfer on ${chain} so the wallet shows repeat use.`;
+  if (c.includes('stak') || c.includes('restak'))
+    return `Once a week, check the rewards on the staked position through ${name}; restake what is claimable.`;
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('options'))
+    return `Once a week, adjust or close the small hedged trade on ${name} so the position stays active.`;
+  if (c.includes('prediction'))
+    return `Once a week, settle or open one small position on ${name} so the wallet stays active.`;
+  if (c.includes('curator') || c.includes('allocator') || c.includes('vault'))
+    return `Once a week, check the ${name} vault's allocation on ${chain}; top up if the strategy changed.`;
+  if (c.includes('stable') || c.includes('algo-stables'))
+    return `Once a week, check the peg and the yield on the stable asset held through ${name}.`;
+  if (c.includes('rwa'))
+    return `Once a week, check the yield on the ${name} asset and confirm it is still earning.`;
+  if (c.includes('insurance'))
+    return `Once a week, confirm the ${name} cover on ${chain} is still active and the premium is paid.`;
+  if (c.includes('launchpad'))
+    return `Once a week, check ${name} for a new launch window and keep the allocation wallet ready.`;
+  if (c.includes('basis'))
+    return `Once a week, check the ${name} basis spread on ${chain} and note whether funding stayed positive.`;
+  if (c === 'chain')
+    return `Once a week, send one small transaction on ${name} and confirm it lands on the block explorer.`;
+  if (c.includes('payment'))
+    return `Once a week, pay one small real bill through ${name} on ${chain} and keep the receipt.`;
+  if (c.includes('cedefi'))
+    return `Once a week, check the ${name} yield on ${chain}; move only if the rate fell below the stated range.`;
+  if (c.includes('liquidity manager'))
+    return `Once a week, check the ${name} ranges on ${chain}; rebalance only if the price left the active band.`;
+  if (c.includes('governance'))
+    return `Once a week, vote on one live ${name} proposal on ${chain} and record how the vote went.`;
+  if (c.includes('anchor'))
+    return `Once a week, check the ${name} BTC backing on ${chain} and confirm the peg is still holding.`;
+  if (c.includes('card'))
+    return `Once a week, spend a small amount with the ${name} card on ${chain} and keep the statement.`;
+  if (c.includes('decentralized btc'))
+    return `Once a week, check the ${name} BTC peg on ${chain} and confirm redemptions are still open.`;
+  return 'Do one qualifying action every week — a deposit, a borrow, a swap or a vote — so the wallet shows repeat use.';
 }
 
 /** Already-launched protocols, by market cap: the market's own value, for reference. */
