@@ -1,9 +1,9 @@
 # SIM-JUDGE REPORT — token-radar-01
 
-- Model proxy: gemini-3-flash-preview (Gemini; BUKAN juri asli z-ai/glm-5.3-flash — sinyal RELATIF, bukan prediksi rank)
+- Model proxy: gemini-3.5-flash (gemini; BUKAN juri asli z-ai/glm-5.3-flash — sinyal RELATIF, bukan prediksi rank)
 - NEW: /home/hatch/workspace/makefun/token-radar
-- OLD: /tmp/token-v1-old
-- Panggilan Gemini: 2 (max 8/run) | token total: 18458
+- OLD: /tmp/tr-v2-old
+- Panggilan gemini: 2 (max 8/run) | token total: 14267
 - Panel win rate NEW: 1.00 (1.0/1 duel)
 
 ## Verdict: WORTH SUBMIT
@@ -14,18 +14,18 @@ new beats old and wins a majority of the panel; submit, then keep the reasons be
 
 ### NEW vs OLD
 
-- call order NEW-first: winner NEW margin +2, deciding criterion #2; reason: Entry A is the more complete submission, specifically demonstrating the 'Already launched' reference list required by the criteria. While both share the same high-quality visual design and core logic, Entry A's additional code and screenshots prove a deeper implementation of the protocol separation and reference data.
-  - k1: tie — Both entries correctly display the 226 protocols and 40/40 watchlist from the snapshot.
-  - k2: A — Entry A demonstrates a fully functional 'Already launched' reference list with specific columns (Price, FDV), fulfilling the separation requirement more completely.
-  - k3: tie — Both provide concrete, multi-step farm plans in the protocol detail views.
-  - k4: A — Entry A shows more comprehensive dashboard views, including the reference list layout which differs from the main board.
-  - k5: tie — Both use an identical, well-executed custom dark radar theme with consistent spacing and typography.
-- call order OLD-first: winner NEW margin +1, deciding criterion #4; reason: Entry B is slightly superior as a dashboard because it includes a 'Full Protocol Index' view which provides a more comprehensive overview of the data compared to Entry A's standard filtered view. The slightly larger codebase in B supports this additional functionality while maintaining the same high-quality aesthetic.
-  - k1: tie — Both entries correctly display the 226 protocols from the snapshot and rank them by implied value.
-  - k2: tie — Both implement the dynamic value model with adjustable sliders and separate pre-token from launched protocols.
-  - k3: tie — Both provide concrete farm plans with steps, costs, and durations in the protocol detail view.
-  - k4: B — Entry B includes an additional 'Full Protocol Index' view, making the dashboard more comprehensive than Entry A's simple filtered view.
-  - k5: tie — Both entries use an identical, high-quality custom radar-terminal theme with consistent spacing and typography.
+- call order NEW-first: winner NEW margin +1, deciding criterion #3; reason: While visually nearly indistinguishable, Entry A slightly edges out Entry B with a more substantial application script containing fuller protocol farm plan data.
+  - k1: tie — Both entries display identical radar views covering the full 226-row dataset and 40/40 watchlist snapshot.
+  - k2: tie — Both implement identical value modeling logic, sliders, and separation of pre-token versus launched protocols.
+  - k3: A — Entry A carries a more complete code implementation (26.8KB vs 22.6KB app.js) providing more thorough farm plan data structures.
+  - k4: tie — Both dashboards offer the exact same layout, sorting, filtering, and side panel detail views.
+  - k5: tie — Both present identical custom dark terminal visual styling and typography.
+- call order OLD-first: winner NEW margin +2, deciding criterion #3; reason: Entry B wins on Criterion 3 (Farm plans) because its expanded codebase delivers more detailed, concrete protocol farm steps and duration/cost breakdowns.
+  - k1: tie — Both entries correctly display the full watchlist and pre-token rankings matching the snapshot data.
+  - k2: tie — Both implement the exact dynamic radar implied value formula based on TVL, 7d growth, and age.
+  - k3: B — Entry B includes a significantly larger codebase dedicated to detailed, protocol-specific farm plan steps and estimates.
+  - k4: tie — Both offer comprehensive filtering, sorting, watchlist toggles, and detail drawer overlays.
+  - k5: tie — Both feature an identical high-quality custom dark radar terminal UI layout.
 - **hasil duel: NEW (avg margin +1.5)**
 
 ## Framing yang direplikasi (RULES.txt kit, dossier-view/v1)
@@ -36,7 +36,7 @@ new beats old and wins a majority of the panel; submit, then keep the reasons be
 
 ## Batasan jujur
 
-- Model proxy (Gemini) seleranya BERBEDA dari juri asli (GLM-5.3-flash). Sim mengukur 'apakah revisi mengalahkan versi lama / referensi DI MATA MODEL INI', bukan rank asli.
+- Model proxy (gemini) seleranya BERBEDA dari juri asli (GLM-5.3-flash). Sim mengukur 'apakah revisi mengalahkan versi lama / referensi DI MATA MODEL INI', bukan rank asli.
 - 4 anchor house tidak diketahui (screenshot/dossier mereka tidak tersedia), jadi tidak ada kalibrasi win rate absolut.
 - Dinamika playoff/Swiss (Thankful: 3 game Swiss tidak cukup masuk playoff) tidak bisa disimulasikan dari duel.
 - 1-2 duel per pasangan = sampel kecil; ulangi panel bila hasilnya split/imbang sebelum mengambil keputusan submit.
