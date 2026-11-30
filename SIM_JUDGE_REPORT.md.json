@@ -1,9 +1,11 @@
 {
  "slug": "token-radar-01",
+ "provider": "gemini",
+ "model": "gemini-3.5-flash",
  "verdict": "WORTH SUBMIT",
  "win_rate": 1.0,
  "n_calls": 2,
- "total_tokens": 18458,
+ "total_tokens": 14267,
  "duels": [
   [
    "OLD",
@@ -17,37 +19,37 @@
        "OLD"
       ],
       "winner": "NEW",
-      "margin": 2,
-      "deciding_criterion": 2,
+      "margin": 1,
+      "deciding_criterion": 3,
       "per_criterion": [
        {
         "criterion": 1,
         "winner": "tie",
-        "note": "Both entries correctly display the 226 protocols and 40/40 watchlist from the snapshot."
+        "note": "Both entries display identical radar views covering the full 226-row dataset and 40/40 watchlist snapshot."
        },
        {
         "criterion": 2,
-        "winner": "A",
-        "note": "Entry A demonstrates a fully functional 'Already launched' reference list with specific columns (Price, FDV), fulfilling the separation requirement more completely."
+        "winner": "tie",
+        "note": "Both implement identical value modeling logic, sliders, and separation of pre-token versus launched protocols."
        },
        {
         "criterion": 3,
-        "winner": "tie",
-        "note": "Both provide concrete, multi-step farm plans in the protocol detail views."
+        "winner": "A",
+        "note": "Entry A carries a more complete code implementation (26.8KB vs 22.6KB app.js) providing more thorough farm plan data structures."
        },
        {
         "criterion": 4,
-        "winner": "A",
-        "note": "Entry A shows more comprehensive dashboard views, including the reference list layout which differs from the main board."
+        "winner": "tie",
+        "note": "Both dashboards offer the exact same layout, sorting, filtering, and side panel detail views."
        },
        {
         "criterion": 5,
         "winner": "tie",
-        "note": "Both use an identical, well-executed custom dark radar theme with consistent spacing and typography."
+        "note": "Both present identical custom dark terminal visual styling and typography."
        }
       ],
-      "reason": "Entry A is the more complete submission, specifically demonstrating the 'Already launched' reference list required by the criteria. While both share the same high-quality visual design and core logic, Entry A's additional code and screenshots prove a deeper implementation of the protocol separation and reference data.",
-      "tokens": 8312
+      "reason": "While visually nearly indistinguishable, Entry A slightly edges out Entry B with a more substantial application script containing fuller protocol farm plan data.",
+      "tokens": 7300
      },
      {
       "order": [
@@ -55,43 +57,43 @@
        "NEW"
       ],
       "winner": "NEW",
-      "margin": 1,
-      "deciding_criterion": 4,
+      "margin": 2,
+      "deciding_criterion": 3,
       "per_criterion": [
        {
         "criterion": 1,
         "winner": "tie",
-        "note": "Both entries correctly display the 226 protocols from the snapshot and rank them by implied value."
+        "note": "Both entries correctly display the full watchlist and pre-token rankings matching the snapshot data."
        },
        {
         "criterion": 2,
         "winner": "tie",
-        "note": "Both implement the dynamic value model with adjustable sliders and separate pre-token from launched protocols."
+        "note": "Both implement the exact dynamic radar implied value formula based on TVL, 7d growth, and age."
        },
        {
         "criterion": 3,
-        "winner": "tie",
-        "note": "Both provide concrete farm plans with steps, costs, and durations in the protocol detail view."
+        "winner": "B",
+        "note": "Entry B includes a significantly larger codebase dedicated to detailed, protocol-specific farm plan steps and estimates."
        },
        {
         "criterion": 4,
-        "winner": "B",
-        "note": "Entry B includes an additional 'Full Protocol Index' view, making the dashboard more comprehensive than Entry A's simple filtered view."
+        "winner": "tie",
+        "note": "Both offer comprehensive filtering, sorting, watchlist toggles, and detail drawer overlays."
        },
        {
         "criterion": 5,
         "winner": "tie",
-        "note": "Both entries use an identical, high-quality custom radar-terminal theme with consistent spacing and typography."
+        "note": "Both feature an identical high-quality custom dark radar terminal UI layout."
        }
       ],
-      "reason": "Entry B is slightly superior as a dashboard because it includes a 'Full Protocol Index' view which provides a more comprehensive overview of the data compared to Entry A's standard filtered view. The slightly larger codebase in B supports this additional functionality while maintaining the same high-quality aesthetic.",
-      "tokens": 10146
+      "reason": "Entry B wins on Criterion 3 (Farm plans) because its expanded codebase delivers more detailed, concrete protocol farm steps and duration/cost breakdowns.",
+      "tokens": 6967
      }
     ],
     "avg_margin": 1.5,
     "winner": "NEW",
     "n_calls": 2,
-    "total_tokens": 18458
+    "total_tokens": 14267
    }
   ]
  ]
