@@ -1,148 +1,132 @@
-# TEST REPORT — TOKEN LAUNCH RADAR v2 (token-radar-01)
+# TEST REPORT — TOKEN LAUNCH RADAR v3 (token-radar-01)
 
-- **Tanggal pengujian:** 28 Nov 2026, ~22:00–22:15 WIB
-- **Penguji:** tester independen (uji ulang dari nol; bukan builder)
-- **Commit yang diuji:** `424a10f` (HEAD, working tree bersih)
+- **Tanggal pengujian:** 30 Nov 2026, ~19:45–20:05 WIB
+- **Penguji:** tester independen (uji ulang dari nol; bukan builder; tidak percaya laporan builder — semua angka di bawah diukur sendiri)
+- **Repo yang diuji:** `~/workspace/makefun/token-radar/`, working tree: `M dashboard/app.css, dashboard/app.js, lib/model.ts, screenshots/2-detail.jpg, screenshots/4-watchlist.jpg`; `?? ANALYSIS_REPORT.md, BUILD_REPORT_v3.md` (belum commit — v3 belum di-push/submit)
 - **Bounty:** token-radar-01 — "Build the best token launch radar" ($1.325; 1st $1.000, 2nd–5th $50, 6th–10th $25)
-- **Entries close:** 2026-12-14T10:00:00Z
+- **Entries close:** 2026-12-14T10:00:00Z (17:00 WIB)
 - **Snapshot:** `~/workspace/makefun/token-radar-01-kit/input/snapshot.json` (758 protokol, as_of 2026-11-14, watchlist 40)
-- **Otorisasi:** Otomasi penuh make.fun disetujui user 26 Nov 2026 22:22 WIB; user 28 Nov 2026 21:44 WIB memerintahkan 'Jalankan Turkey, Token Radar dan Negara'.
-- **Verdict akhir: LAYAK SUBMIT** — siap lanjut ke sim-judge → push → bundle → submit. Tidak ada cacat KRITIS atau SEDANG; 4 cacat KECIL di bawah (semua warisan/kosmetik) tidak menghalangi gate maupun penilaian juri secara material. Ketiga KECIL v1 (math 2 desimal, 2/7 langkah terlihat, penomoran ulang 1..N) **teratasi dan terverifikasi**.
+- **Otoritas penilaian:** `~/workspace/makefun/judge-briefs.md` §6 (dibaca seluruhnya sebelum menilai). Juri membaca **teks dossier PENUH (≤65.536 byte)** + 3 screenshot (board, detail, filtered).
+- **Otorisasi:** otomasi penuh make.fun disetujui user 26 Nov 2026 22:22 WIB; persetujuan blanket 30 Nov 2026 07:32 WIB; user 30 Nov 2026 19:30 WIB memerintahkan "Jalankan semuanya" (revisi ini).
+- **Verdict akhir: LAYAK SUBMIT** — lanjut ke sim-judge → push → bundle → submit. Tidak ada cacat KRITIS atau SEDANG; 6 cacat KECIL di bawah, semuanya kosmetik atau ketidaktepatan laporan builder, bukan cacat entry. Dua KECIL v2 (KECIL-1 scaffolding isi langkah, KECIL-2 hanya 5/7 langkah terlihat) **teratasi dan terverifikasi**; KECIL-3 v2 (ruang kosong watchlist) **belum** teratasi.
 
 ## Ringkasan eksekusi
 
 | # | Perintah / tindakan | Hasil |
 |---|---------------------|-------|
-| 1 | Baca `BUILD_REPORT.md`, `BRIEF.md`, `SCORECARD.md`, `judge-briefs.md §6`, `RULES.txt` kit | Dibaca; kontrak dipahami — juri membaca teks dossier PENUH (≤65.536 byte) + screenshot |
-| 2 | `git log` / `git status` / `git rev-parse HEAD` | HEAD = `424a10f`, working tree bersih |
-| 3 | `node scripts/check.mjs --port 8114` | **CHECK PASSED** (lihat Gate 1) |
-| 4 | `node scripts/shoot.mjs --port 8115 --out /tmp/shoot-tester-tr` + `cmp` keempat shot | **4/4 IDENTICAL** byte-per-byte dengan commit |
-| 5 | `MAKEFUN_OUTPUT_DIR=/tmp/tr-t1` dan `/tmp/tr-t2` + `diff -r` + `diff -r out` | Identik; dossier sha256 `9d8d85e3…` = klaim builder; board.json sha256 `475f8e18…` = klaim builder |
-| 6 | Validasi `out/board.json` vs snapshot (script Node) | Semua gate board PASS (lihat Gate 3) |
-| 7 | Probe DOM `?shot=watchlist` (Playwright, 40 baris sebagai teks) | 40/40 baris cocok persis dengan `board.json` (lihat Gate 7) |
-| 8 | Hitung ulang math drawer + baris ringkasan rencana | Keduanya cocok persis (lihat Gate 8) |
-| 9 | `diff vendor/makefun-board.ts` vs kit starter; `git diff aeec744 424a10f -- lib/ main.ts vendor/` | Vendor identik; model/main/vendor **0 baris berubah** vs v1 |
-| 10 | `grep -E 'https?://'` pada `dashboard/`, `main.ts`, `lib/` | 0 temuan |
-| 11 | `node cli/makefun.mjs check --repo … --transcripts transcripts-token.tar.gz` (kit) | **14 passed, 0 failed, 6 skipped, 5 checked at submission** = klaim builder |
-| 12 | Cek screenshot (dimensi, integritas JPEG, ukuran, isi visual) + lihat langsung keempatnya | 4 JPEG 1440×900, utuh, ≤512 KiB, identik dengan `out/screenshots/` |
-| 13 | Baca `dashboard/app.js` (farmPlan, summary, renderBoard, watchlist shot) | Semua klaim layout terkonfirmasi dari kode; scaffolding langkah terkonfirmasi (lihat KECIL-1) |
-| 14 | Baca RULES.txt baris 34, 39, 47 soal jumlah screenshot | Dinilai (lihat Gate 9): shot ke-4 aman |
+| 1 | Baca `BUILD_REPORT_v3.md`, `ANALYSIS_REPORT.md`, `judge-briefs.md §6`, `lib/model.ts` (diff vs v2), `dashboard/app.js`, `scripts/check.mjs` | Kontrak + ruang lingkup perubahan dipahami |
+| 2 | `git status` / `git diff 424a10f --stat` | Hanya 3 file kode + 2 screenshot berubah vs v2 lokal |
+| 3 | `MAKEFUN_OUTPUT_DIR=/tmp/tr-v3a` dan `/tmp/tr-v3b` + `diff -r` + `diff -r out` | Byte-identik; `out/` sama dengan build segar |
+| 4 | Validasi `board.json` vs snapshot (script Node, parsing string langkah yang benar) | Semua gate board PASS (lihat Gate 3) |
+| 5 | Salin repo ke `/tmp/tr-v2copy`, `git checkout 424a10f -- lib/model.ts dashboard/`, rebuild, bandingkan board v2 vs v3 | Ranking/model **0 perbedaan** (lihat Gate 4) |
+| 6 | `node scripts/check.mjs --port 8121` | **CHECK PASSED**, visibleSteps 7, lastBottom 787,53 |
+| 7 | Probe DOM Playwright `?shot=detail` Steakhouse vs `board.json` | **AGREE 7/7** (aksi + cost + time) |
+| 8 | Probe DOM 10 protokol lintas kategori (70 langkah) vs `board.json` | **AGREE 70/70** |
+| 9 | Hitung ulang plan summary + math drawer + caption watchlist | Semua cocok (dengan 2 catatan definisi, KECIL-4/KECIL-6) |
+| 10 | `node scripts/shoot.mjs` 2× ke `/tmp/shoot-v3a`, `/tmp/shoot-v3b` + `sha256sum` | **4/4 byte-identik** dengan commit dan antar ulangan |
+| 11 | Baca visual `screenshots/2-detail.jpg` + `4-watchlist.jpg` sebagai gambar | 7/7 langkah + plansum + math penuh; 40/40 baris + caption terbaca |
+| 12 | `grep` nama protokol di `lib/model.ts` + `dashboard/app.js`; cek kondisional langkah 5 | 0 hardcode; langkah 5 kondisional di 226/226 baris |
 
-## Hasil tiap gate
+Catatan metodologi: klaim remote commit v2 `6c80f9eb` **tidak ada di repo lokal** (`git show` gagal) — perbandingan model/ranking v2 vs v3 dilakukan terhadap commit v2 lokal `424a10f` (TEST_REPORT v2, LAYAK SUBMIT) dengan rebuild model v2 di salinan `/tmp`, bukan dengan mengutip laporan builder. Repo tidak diubah selama pengujian (semua build/shoot ke `/tmp`).
 
-### Gate 1 — `scripts/check.mjs` — PASS (dijalankan sendiri, port 8114)
+## Tabel verifikasi per klaim builder
 
-```
-BOOT     {"rows":226,"shown":60,"selected":null,"view":"board","topImplied":643369166,"errors":[]}
-DETAIL   {"open":true,"steps":7,"visibleSteps":5,"head":"Steakhouse Financial …"}
-FILTERED {"rows":14,"shown":14,"topImplied":27044176,"errors":[]}
-SORT     before "Steakhouse Financial" → after "Shift DeFi", rankAfter "32"
-SANDBOX  before 643369166 → after 1072281944
-LIVE     {"rows":24,"hidden":false}
-SHOT board    {"rows":226,"shown":60}
-SHOT detail   {"rows":226,"selected":"steakhouse-financial"}
-SHOT filtered {"rows":14}
-SHOT watchlist {"rows":40,"shown":40}
-WATCHLIST last row bottom {"lastBottom":787.53125}
-CHECK PASSED
-```
+| # | Klaim builder | Hasil ukur sendiri | Verdict |
+|---|---------------|--------------------|---------|
+| 1 | `main.ts` → 758 protokol, 226 baris, 0 boardIssue; deterministik 2 run byte-identik | `758 protocols, 40 on the watchlist, 226 rows scored (186 early, 24 live set aside)`; `diff -r /tmp/tr-v3a /tmp/tr-v3b` bersih; `diff -r out /tmp/tr-v3a` bersih; `board.json` sha256 `99a849f6…` sama di `out/` dan kedua build segar; `dossier.json` sha256 `1e097a83…` sama; main exit 0 = gate `boardIssue` lolos | **PASS** |
+| 2 | `check.mjs` — CHECK PASSED; visibleSteps 7 (v2: 5); watchlist last row bottom ≤ 900; 0 console error | CHECK PASSED (port 8121). BOOT rows 226/topImplied 643369166; DETAIL steps 7, **visibleSteps 7**; FILTERED 14 rows; SORT Steakhouse → Shift DeFi rank 32; SANDBOX 643369166 → 1072281944; LIVE 24 rows; SHOT watchlist 40/40; **lastBottom 787,53125**; 0 console/page/request error di semua mode | **PASS** |
+| 3 | Distinctness (226 baris): S1 226, S2 226, S3 203, S4 217, S5 216, S6 71, S7 226; langkah 20–600 karakter; rank 1–226; implied monoton turun; rank 1 Steakhouse $643.369.166, rank 40 Tulipa Capital | Diukur dari `board.json` (string langkah penuh, bukan `.action` — `farm_steps` adalah string render): **S1 226, S2 226, S3 203, S4 217, S5 216, S6 71, S7 226 — sama persis**. Panjang aksi 63–122 karakter, string langkah penuh 101–173 karakter (dalam 20–600). Rank persis 1..226 masing-masing sekali; implied monoton turun; 40/40 slug watchlist hadir; rank 1 Steakhouse Financial 643369166; rank 40 Tulipa Capital 11709658; rank 226 Monarq 780968; **226/226 rencana berbeda total**. (Catatan: bila hanya bagian aksi S4 yang dihitung, distinct-nya 216 — angka 217 builder benar untuk string langkah penuh karena cost `$150/$100 locked` ikut membedakan.) | **PASS** |
+| 4 | Model/ranking TIDAK berubah vs v2 | `scoreProtocol` byte-identik vs `424a10f`; `TUNING` identik (baseMultiple 0,3, growthWeight 0,6, dst.); `git diff 424a10f -- lib/model.ts` hanya menyentuh `farmPlan`/`weeklyAction`/call-site. Rebuild model v2 di `/tmp/tr-v2copy` → bandingkan board: **implied diffs 0, rank diffs 0**; rank 1/40/226 v2 = Steakhouse / Tulipa / Monarq, sama dengan v3 | **PASS** |
+| 5 | Drawer vs board.json AGREE 7/7 untuk Steakhouse | Probe DOM Playwright `?shot=detail`: 7/7 aksi + cost + time identik (setelah normalisasi pemisah `.`/`·` render). Diperluas ke 10 protokol lintas kategori (Risk Curators, Onchain Capital Allocator, CDP, RWA, Dexs, Collateral Markets, Chain, Payments, Restaking, Stablecoin Wrapper — termasuk Lightning Network yang age-null): **AGREE 70/70**. 0 console error | **PASS** |
+| 6 | Plan summary "7 steps · $150 capital · ≈$25 gas · 30-day hold · ~95 min hands-on" | Dari DOM drawer Steakhouse: teks persis itu. Hitung ulang independen: hold 30 → weeks = ceil(30/7) = **5**; gas = 3 + 8 + 2×5 + 4 = **$25**; hands-on = 5 + 15 + 10×5 + 10 + 10 + 5 = **95 menit**; capital $150 (tier TVL $2,75B). Rumus di `app.js` memakai angka langkah yang sama, bukan hardcode | **PASS** |
+| 7 | Dossier text < 65.536 byte; dashboard ≤ 64 KB; 0 http(s):// di file dashboard | Dossier text: **41.719 byte** (41.616 karakter — lihat KECIL-5 soal angka builder) < 65.536 ✓. Dashboard total **41.450 byte** ≤ 64 KB ✓ (app.css 11.521 + app.js 25.407 + index.html 4.522). `grep -rnE 'https?://' dashboard/ lib/ main.ts` = **0 temuan** | **PASS** |
+| 8 | Re-shoot ke /tmp — 4 shot 1440×900 JPEG ≤512 KiB; sha256 sama dengan commit; ulangi sekali untuk determinisme | Dua re-shoot (`/tmp/shoot-v3a`, `/tmp/shoot-v3b`, port 8123/8124): ukuran 136/132/129/203 KiB, semua 1440×900 JPEG, **4/4 byte-identik dengan `screenshots/` yang di-commit DAN antar ulangan** (sha256: 1-board `ae43581b…`, 2-detail `2efa2619…`, 3-filtered `a8fdff0e…`, 4-watchlist `0bc15926…`). Hanya 2-detail + 4-watchlist yang berubah vs v2 (git status mengonfirmasi 1-board/3-filtered tak berubah) | **PASS** |
+| 9 | Visual 2-detail.jpg: 7 langkah + cost/time + plansum + math terlihat penuh, tanpa teks terpotong; 4-watchlist.jpg: caption + 40 baris | 2-detail: ketujuh langkah tampil penuh dengan Cost + Time (langkah 7 berakhir ~y=880/900), plansum "7 steps · $150 capital · ≈$25 gas · 30-day hold · ~95 min hands-on" terbaca, math block lengkap (TVL $2,75B × 0,30 = $826,2M; ×0,9868; ×0,7174; ×1,1000; = $643,4M), kv grid 3×2 lengkap — **tidak ada teks terpotong**. 4-watchlist: 40/40 baris terbaca dengan board rank (#1–#48 tak berurutan), caption "combined implied $2.89B · median age 535 days" terbaca penuh | **PASS** |
+| 10 | Kejujuran konten: tidak mengarang fakta di luar snapshot; langkah 5 kondisional; 0 nama protokol hardcode | `grep` 9 nama protokol (Steakhouse, Gauntlet, Veda, USDD, Upshift, Nonce Capital, Tulipa, Monarq, Lightning Network) di `lib/model.ts` + `dashboard/app.js` = **0**. Semua variasi berasal dari kategori/chain/TVL/umur/tanggal snapshot (`as_of` 2026-11-14). Langkah 5 mengandung "check whether" di **226/226** baris; 0 langkah mengklaim program points ada ("points program/earns points/awards" = 0). Varian age-null (11 baris) memakai kalimat generik yang benar, bukan umur karangan. Teks `farmPlan`/`weeklyAction` ada di teks dossier (juri membacanya) | **PASS** |
+| 11 | Skor per kriteria §6 (v3 vs v2) | Lihat tabel skor di bawah | — |
 
-Tidak ada console error, page error, request gagal, atau request eksternal. Klaim builder terkonfirmasi angka demi angka: **visibleSteps 5** (dulu 2), rank setelah sort-by-growth **32** (bukan 1), watchlist **40/40, baris terakhir 787,53 px** (≤900).
+## Hasil tiap gate (detail)
 
-### Gate 2 — Determinisme build — PASS
+### Gate 1 — `check.mjs` — PASS
+Output lengkap (port 8121): BOOT 226 rows/topImplied 643369166; DETAIL open, 7 steps, visibleSteps **7**; FILTERED 14; SORT rankAfter 32; SANDBOX naik; LIVE 24; SHOT board/detail/filtered/watchlist semua boot; WATCHLIST lastBottom **787,53125**; CHECK PASSED; 0 error.
 
-Dua build segar ke `/tmp/tr-t1` dan `/tmp/tr-t2` byte-identical (`diff -r` bersih); `out/` identik dengan build segar. Dossier sha256 `9d8d85e347a9c9cb121b4d32a6a34f1800cf315e3c797ac97ca7dfc049d9e9d2`, board.json sha256 `475f8e1804bf6ff55da27a7a2ecc07fa722ecfa1a2cacd4fa7ef907a5b68581a` — keduanya sama persis dengan klaim builder.
+### Gate 2 — Determinisme — PASS
+Dua build segar byte-identik; `out/` identik dengan build segar (sha256 board `99a849f6…`, dossier `1e097a83…`).
 
 ### Gate 3 — `board.json` vs snapshot — PASS
+226 baris, rank 1..226, implied monoton turun, 40/40 watchlist, rank 1 Steakhouse $643.369.166, rank 40 Tulipa Capital, rank 226 Monarq. Distinctness langkah penuh sesuai tabel di atas.
 
-- 226 baris, rank persis 1..226 masing-masing sekali ✓
-- `implied_value_usd` monoton turun seiring rank; semua positif ✓
-- Semua 40 slug watchlist snapshot ada di board, 0 hilang (verifikasi via irisan slug, bukan field boolean — board tidak punya kolom watchlist) ✓
-- Fira **#108**, Curvance **#23**, Vena Finance **#186** — cocok dengan klaim builder dan dengan shot filtered ✓
-- Rank 1 Steakhouse Financial, rank 40 Tulipa Capital ✓
-- Tiap baris 7 farm steps ✓
+### Gate 4 — Model/ranking vs v2 — PASS
+`scoreProtocol` + `TUNING` identik vs `424a10f`; rebuild v2 di `/tmp` → 0 perbedaan implied maupun rank di semua 226 baris.
 
-### Gate 4 — `dossier.json` — PASS
+### Gate 5 — Drawer vs board — PASS
+Steakhouse 7/7; sampel 10 protokol lintas kategori 70/70 (aksi + cost + time identik). Implementasi ganda `farmPlan` (model.ts + app.js) sepakat penuh pada sampel yang diuji, termasuk baris age-null.
 
-- 843.131 byte (≤1,5 MiB ✓), teks **38.856 byte** < 65.536 — lengkap, tidak terpotong; semua source dashboard masuk utuh ✓
-- 4 gambar (1-board, 2-detail, 3-filtered, 4-watchlist), cover = gambar 0 (1-board.jpg) ✓
-- Tiap screenshot ≤512 KiB (139.602 / 124.739 / 132.151 / 205.381 byte) ✓
+### Gate 6 — Dossier/dashboard — PASS
+Teks dossier 41.719 byte < 65.536; dashboard 41.450 byte ≤ 64 KB; 0 `http(s)://` di `dashboard/`, `lib/`, `main.ts`.
 
-### Gate 5 — File dashboard & larangan http(s) — PASS
+### Gate 7 — Screenshot — PASS
+4/4 byte-identik dengan commit dan antar dua re-shoot; 1440×900; ≤512 KiB.
 
-- `dashboard/` total **38.587 byte** (≤64 KB ✓)
-- 0 referensi `http(s)` di `dashboard/`, `main.ts`, `lib/` ✓ (satu-satunya string URL di output adalah field `source` snapshot di `out/data.js`, teks terlihat yang diizinkan RULES.txt — sama seperti v1)
-- `vendor/makefun-board.ts` identik dengan kit starter ✓
-- `lib/model.ts`, `main.ts`, `vendor/` = **0 baris berubah** vs commit v1 `aeec744` (model radar-2 + data tidak disentuh) ✓
+### Gate 8 — Math + summary — PASS
+Math drawer: 826.194.449 × 0,9868 × 0,7174 × 1,1 = 643.376.911 (hitung ulang dari multiplier tampil 4 desimal) vs board 643.369.166 — selisih 0,0012% karena pembulatan tampil, sama seperti v2 (lihat KECIL-6). Summary gas $25 / hands-on 95 menit cocok hitungan ulang. Caption watchlist: combined implied $2,89B cocok (jumlah 40 baris = $2,89B); median age lihat KECIL-4.
 
-### Gate 6 — Kit check — PASS (14/0/6/5)
-
-`node cli/makefun.mjs check` dari kit dengan bundle v1 `transcripts-token.tar.gz`: **14 passed, 0 failed, 6 skipped, 5 checked at submission** — sama persis dengan klaim builder. Kelima item submission-time adalah yang diharapkan (repo_public, repo_owner, repo_created_after_open, commit_in_repo — v2 belum di-push — dan duplicate_snapshot; semuanya diputuskan situs saat submit). Catatan: output check memuat saran unduh kit baru via curl — **tidak diikuti** (praktik berdiri: kit lokal dipakai apa adanya; submit tetap berhasil di versi ini).
-
-### Gate 7 — Screenshot, dilihat langsung + probe DOM — PASS
-
-| File | Ukuran | Dimensi | Re-shoot |
-|------|--------|---------|----------|
-| `screenshots/1-board.jpg` | 139.602 byte | 1440×900 | IDENTICAL |
-| `screenshots/2-detail.jpg` | 124.739 byte | 1440×900 | IDENTICAL |
-| `screenshots/3-filtered.jpg` | 132.151 byte | 1440×900 | IDENTICAL |
-| `screenshots/4-watchlist.jpg` | 205.381 byte | 1440×900 | IDENTICAL |
-
-- **1-board.jpg:** header "RANK" (dulu "#"), rank 1–12, badge WATCHLIST, model bar + stats tidak berubah. Bersih.
-- **2-detail.jpg:** kv grid 3×2, math × 0.9868 × 0.7174 × 1.1000, baris ringkasan rencana, **langkah 1–5 penuh dengan Cost + Time**; langkah 6 baru mulai di tepi bawah frame. Klaim "5 dari 7 terlihat" terkonfirmasi visual.
-- **3-filtered.jpg:** Lending, sort 7d growth — Fira **#108**, Curvance #23, Vena #186, Flux #37, Granite #207. Board rank bertahan di filter/sort — KECIL-3 v1 teratasi, terkonfirmasi visual.
-- **4-watchlist.jpg:** 40/40 baris dalam satu frame, board rank 1–48 tidak berurutan (…, 31, 33, 35, 36, 38, 40, 41, 46, 48), caption cakupan terbaca. Catatan awal saya sempat salah baca dua baris padat sebagai "—" di kolom implied — **probe DOM membuktikan itu salah baca saya**: yang "—" adalah kolom AGE untuk Lightning Network (age null → "—", benar) dan Noble; nilai implied keduanya tampil ($40.7M dan $16M). Probe DOM 40 baris cocok persis dengan `board.json` (rank, TVL, 7d, age, implied) — screenshot dan kode sepakat penuh.
-
-### Gate 8 — Math drawer + ringkasan rencana (hitung ulang independen) — PASS
-
-- Math: 826,2M × 0,9868 × 0,7174 × 1,1000 = **$643.381.233 ≈ $643,4M** yang ditampilkan — cocok dalam pembulatan tampil. KECIL-1 v1 teratasi (dulu $647,8M vs $643,4M). Multiplier kini `toFixed(4)` di kode (`dashboard/app.js`).
-- Ringkasan rencana Steakhouse dihitung dari langkah yang sama, bukan hardcode: hold 30 hari → weeks = ceil(30/7) = 5; gas = 3 + 8 + 2×5 + 4 = **$25** ✓; hands-on = 5 + 15 + 10×5 + 10 + 10 + 5 = **95 menit** ✓; capital $150 ✓. Rumus di `app.js:294-300` mencerminkan teks langkah 1–7.
-
-### Gate 9 — Shot ke-4 vs RULES.txt — DINILAI AMAN (bukan cacat)
-
-- RULES.txt baris 34: `screenshots/` menampung **3 sampai 4** gambar — gate mengizinkan 4 ✓
-- RULES.txt baris 47 (prompt juri) menyebut tiga screenshot kanonik (board, detail, filtered); `judge-briefs.md §6` mencatat hal yang sama. Dossier membawa keempat gambar; contact sheet juri dibangun dari gambar-gambar dossier.
-- Penilaian: bila harness merender semua gambar dossier, shot watchlist adalah bukti tambahan persis untuk kriteria #1 (40/40 dalam satu frame). Bila hanya 3 pertama yang dibaca, tidak ada yang hilang — ketiga shot lain tetap membawa perbaikan rank dan 5 langkah. Cover tetap 1-board.jpg. **Tidak ada risiko yang terukur; bukan cacat.**
+### Gate 9 — Scope diff — PASS
+`git diff 424a10f` (kode): hanya `farmPlan`/`weeklyAction`/call-site di `lib/model.ts` + `dashboard/app.js`, pengetatan CSS drawer, label kv, dan caption watchlist. Tidak ada perubahan model, ranking, `main.ts`, `vendor/`, atau struktur dossier.
 
 ## Daftar CACAT
 
-Tidak ada cacat KRITIS atau SEDANG. Empat cacat KECIL, semuanya warisan/kosmetik:
+Tidak ada cacat KRITIS atau SEDANG.
 
-### KECIL-1 — Isi langkah farm plan masih scaffolding per kategori (warisan v1, konten)
-- **Bukti:** `dashboard/app.js` fungsi `farmPlan` (baris ~118-132) — langkah 1, 3, 5, 6, 7 adalah string statis yang sama untuk semua protokol; hanya langkah 2 yang bervariasi via `categoryAction` (nama/modal/chain/kategori) dan langkah 4 yang hold-nya mengikuti umur. Terkonfirmasi dari kode, bukan dari klaim.
-- **Dampak:** layout kini menampilkan 5 langkah, tapi isi langkahnya generik. Ini tuas konten tersisa untuk kriteria #3 — bukan layout lagi.
-- **Status:** tidak menghalangi submit (brief minta ≥4 langkah konkret dengan biaya+durasi dalam satu frame — terpenuhi dengan margin). Perbaikan ke depan: tulis langkah yang spesifik per protokol/kategori.
+### KECIL-1 — Langkah 3 masih generik untuk 24 baris / 9 kategori (konten)
+- **Bukti:** `board.json` — 24 baris memakai teks fallback S3 v2 yang sama persis ("Do one qualifying action every week — a deposit, a borrow, a swap or a vote…"), kategori: Chain, Payments, CeDeFi, Basis Trading, Liquidity Manager, Governance Incentives, Anchor BTC, Crypto Card Issuer, Decentralized BTC. S3 menyebut nama protokol di 202/226 baris.
+- **Dampak:** kecil — langkah itu tetap konkret (aksi mingguan + cost/time) dan baris yang dinilai juri di screenshot (Steakhouse) spesifik penuh; tapi 10,6% rencana masih punya satu langkah generik, dan cabang fallback ini terlihat di teks dossier yang dibaca juri.
+- **Status:** tidak menghalangi submit. Perbaikan (tambah cabang kategori) adalah pekerjaan kecil, tapi mengubah teks langkah yang sudah terverifikasi — tidak sebanding risikonya menjelang submit.
 
-### KECIL-2 — Langkah 6–7 masih di bawah lipatan di shot detail (warisan v1, kosmetik)
-- **Bukti:** `screenshots/2-detail.jpg` — langkah 6 baru mulai di tepi bawah frame; langkah 7 tidak terlihat. `check.mjs` mengukur visibleSteps = 5.
-- **Dampak:** tidak ada — brief minta ≥4, terpenuhi 5. Menampilkan 7/7 butuh font lebih kecil atau shot khusus plan.
+### KECIL-2 — Langkah 6 tidak pernah menyebut nama protokol; kalimat builder soal ini tidak akurat (konten/laporan)
+- **Bukti:** `board.json` — S6 memuat nama protokol di **1/226** baris (insidental). Isinya hanya modal + chain ("…unwind the $150 position on Base…"). Klaim di BUILD_REPORT_v3.md "Sisa kelemahan" bahwa S6 "tetap menyebut modal + chain + nama protokol" **salah** untuk nama protokol. Distinctness S6 = 71 (kombinasi modal×chain) sudah dilaporkan builder dengan jujur.
+- **Dampak:** kecil — drawer menampilkan nama protokol di header, dan S6 tetap konkret (rencana exit + modal + chain + cost/time). Yang salah adalah kalimat laporan builder, bukan entry-nya.
+- **Status:** tidak menghalangi submit; perbaiki kalimatnya bila BUILD_REPORT disentuh lagi.
 
-### KECIL-3 — Shot watchlist menyisakan ~110 px ruang kosong di bawah (baru, kosmetik)
-- **Bukti:** baris terakhir berakhir 787,53 px dari frame 900 px (`check.mjs` WATCHLIST last row bottom).
-- **Dampak:** kosmetik; yang penting (40/40 muat) terpenuhi.
+### KECIL-3 — Ruang kosong ~112 px di bawah baris terakhir shot watchlist MASIH ada (warisan v2, kosmetik)
+- **Bukti:** `check.mjs` WATCHLIST last row bottom **787,53 px** dari frame 900 px — sama persis dengan v2. Caption baru berisi data, tapi diletakkan di **atas** (baris caption), bukan mengisi ruang bawah.
+- **Dampak:** kosmetik; 40/40 muat tetap terpenuhi. Klaim ANALYSIS_REPORT bahwa perbaikan C "mengisi ~110 px kosong" tidak terjadi secara visual — ruangnya tetap kosong, hanya caption atas yang kini membawa data.
+- **Status:** tidak menghalangi submit.
 
-### KECIL-4 — Chains hanya chain pertama di shot watchlist padat (baru, kosmetik)
-- **Bukti:** `screenshots/4-watchlist.jpg` — kolom CHAINS menampilkan "Base +10", "Ethereum +14" (chain pertama + count); disengaja agar 40 baris muat (`app.js:221-222`). Shot board tetap menampilkan dua chain + count.
-- **Dampak:** kosmetik; tidak ada informasi yang hilang secara material.
+### KECIL-4 — "Median age 535 days" memakai upper median, bukan median standar (definisi)
+- **Bukti:** 40 baris watchlist, 38 umur diketahui (Lightning Network + Noble age null), terurut di tengah: …, 488, **535**, … Median standar = (488+535)/2 = **511,5 hari**; kode memakai `wAges[Math.floor(38/2)]` = indeks 19 = **535**. Konvensi yang sama dipakai dashboard untuk median 7d change, jadi konsisten internal.
+- **Dampak:** kecil — angka di caption dapat dipertahankan dari kode, tapi pembaca yang menghitung ulang secara standar mendapat 511,5. Bukan kesalahan data (umur-umur individual benar).
+- **Status:** tidak menghalangi submit.
+
+### KECIL-5 — Angka "41.616 byte" dossier di laporan builder adalah jumlah karakter, bukan byte (laporan)
+- **Bukti:** `dossier.json` text: 41.616 karakter, **41.719 byte** UTF-8 (karakter `—` dkk.). Keduanya < 65.536, jadi gate tetap lolos dengan margin ~24 KB.
+- **Dampak:** tidak ada pada entry; hanya ketidaktepatan satuan di laporan builder.
+- **Status:** bukan cacat entry.
+
+### KECIL-6 — Math tampil memakai multiplier 4 desimal (pembulatan tampil, warisan v2)
+- **Bukti:** 826.194.449 × 0,9868 × 0,7174 × 1,1000 = 643.376.911 vs implied board 643.369.166 (selisih 7.745; 0,0012%) — multiplier internal punya presisi lebih dari 4 desimal yang ditampilkan.
+- **Dampak:** tidak ada — sama seperti v2, dan tampilan "$643,4M" cocok dalam pembulatan.
+- **Status:** observasi, bukan cacat.
 
 ### Observasi (bukan cacat)
-- Tombol "Farm plan" duduk rapat di tepi kanan frame 1440 px pada shot filtered — **identik di v1** (`git show aeec744:screenshots/3-filtered.jpg` dibandingkan langsung), layout warisan, teks tetap terbaca penuh. Bukan regresi v2.
-- `BRIEF.md` menyebut `lib/format.ts` padahal repo hanya punya `lib/model.ts` — drift dokumen warisan v1, tanpa dampak fungsional.
+- Baris 11 shot detail ("OpenTrade", kolom CHAINS "Avalanche, Ethereum +1") wrap ke 2 baris di latar belakang board — kosmetik latar, teks tetap terbaca; bukan regresi v3 (layout board tak berubah).
+- Tier modal $250 (TVL ≥ $5B) tidak pernah terpakai: TVL pre-token terbesar $2,75B — modal yang muncul hanya $50/$100/$150. Bukan cacat; tier itu warisan model v2.
+- S4 bila dihitung dari bagian aksi saja distinct-nya 216, bukan 217 — angka builder 217 benar untuk string langkah penuh (cost ikut membedakan). Bukan selisih.
 
-## Skor mandiri per kriteria brief (1–5), v1 → v2
+## Skor mandiri per kriteria brief (1–5), v2 → v3
 
 Kriteria dalam urutan brief (`judge-briefs.md §6`).
 
-| # | Kriteria | v1 | v2 | Alasan |
+| # | Kriteria | v2 | v3 | Alasan |
 |---|----------|----|----|--------|
-| 1 | Working radar — 40/40 watchlist, ranking pre-token | 4 | **5** | 40/40 terverifikasi programatik (irisan slug) + shot ke-4 membuktikannya dalam satu frame; screenshot dan kode sepakat (probe DOM = board.json) |
-| 2 | Value model — angka snapshot, math cocok | 4 | **5** | Math kini cocok persis ($643,38M ≈ $643,4M); pemisahan live/pre-token tidak berubah |
-| 3 | Farm plans — langkah konkret + biaya + durasi | 2 | **4** | 5 dari 7 langkah terlihat dalam satu frame, tiap langkah Cost + Time, plus baris total yang dihitung dari langkah yang sama. Tetap 4, bukan 5: isi langkah masih scaffolding (KECIL-1) |
-| 4 | Dashboard — sort/filter/detail, rank konsisten | 4 | **5** | Filtered view kini mempertahankan board rank (Fira #108) — celah konsistensi terakhir tertutup |
-| 5 | It looks made — palet/spacing/type | 4 | **4** | Palet/type sama; drawer lebih padat, shot watchlist bersih — tidak ada kenaikan, tidak ada regresi |
+| 1 | Working radar — 40/40 watchlist, ranking pre-token | 5 | **5** | Tidak berubah; caption watchlist kini membawa combined implied $2,89B + median age (terverifikasi dari snapshot) |
+| 2 | Value model — angka snapshot, math cocok | 5 | **5** | `scoreProtocol` + TUNING byte-identik vs v2; rebuild v2 → 0 perbedaan implied/rank; math drawer cocok dalam pembulatan tampil |
+| 3 | Farm plans — langkah konkret + biaya + durasi | 4 | **5** | 7/7 langkah terlihat dalam satu frame (v2: 5) DAN isi kini spesifik per protokol pada baris yang dinilai juri dan 226/226 rencana berbeda (S1 1→226, S3 1→203, S5 1→216, S7 1→226); tiap langkah Cost + Time; drawer sepakat 70/70 dengan board. Sisa: S3 generik di 24 baris dan S6 tanpa nama protokol (KECIL-1/KECIL-2) — tidak cukup untuk menahan skor, karena tiap rencana tetap memberi 7 langkah konkret bercost/time dan baris detail yang dilihat juri spesifik penuh |
+| 4 | Dashboard — sort/filter/detail, rank konsisten | 5 | **5** | Tidak berubah; sort/filter/sandbox/live semua PASS di check.mjs |
+| 5 | It looks made — palet/spacing/type | 4 | **4** | Drawer lebih rapat tapi tetap 13/12 px dan palet sama; tidak ada kenaikan, tidak ada regresi (ruang kosong watchlist tetap ada, KECIL-3) |
 
-**v2 tidak lebih jelek dari v1 di kriteria mana pun; #1, #2, #4 naik nyata, #3 naik dari 2 ke 4.**
+**v3 tidak lebih jelek dari v2 di kriteria mana pun; #3 naik dari 4 ke 5 — tepat pada tuas yang ditunjuk arah revisi brief ("≥4 langkah konkret dengan biaya+waktu DALAM SATU frame").**
 
 ## Rekomendasi
 
-**Submit.** Tidak ada cacat KRITIS/SEDANG. Keempat KECIL di atas tidak membenarkan fixer sebelum submit — satu-satunya yang bernilai (KECIL-1, konten langkah yang lebih spesifik per protokol) adalah pekerjaan penulisan konten, bukan perbaikan cepat, dan risikonya (mengubah teks langkah yang sudah terverifikasi) lebih besar dari manfaatnya dalam satu putaran. Langkah berikut (parent): sim-judge v2 vs v1 (wajib), push, bundle (sesi baru + sesi penulis v1), submit sebelum 2026-12-14T10:00:00Z.
+**Submit.** Tidak ada cacat KRITIS/SEDANG. Keenam KECIL di atas tidak membenarkan fixer sebelum submit — satu-satunya yang bernilai konten (KECIL-1, cabang kategori S3 untuk 9 kategori tersisa) mengubah teks langkah yang sudah terverifikasi 70/70 dan hanya menyentuh 1 langkah dari 24 baris, dengan manfaat yang tidak terlihat di 3 screenshot juri (detail shot memakai Steakhouse yang sudah spesifik). Langkah berikut (parent): sim-judge v3 vs v2, push via PAT, bundle, submit sebelum 2026-12-14T10:00:00Z (17:00 WIB). Perbaiki kalimat BUILD_REPORT_v3.md soal S6 (KECIL-2) dan soal ruang kosong watchlist (KECIL-3) bila dokumen itu disentuh lagi — bukan blocker.
